@@ -1,0 +1,13 @@
+# 核心依赖（对齐本机 Python 3.13 已装版本，避免解析冲突）
+langchain-core>=1.4,<2
+langchain-openai>=1.2,<2
+langgraph>=1.2,<2
+pandas>=3.0,<4
+streamlit>=1.58,<2
+altair>=6.0,<7
+python-dotenv>=1.2,<2
+
+# 可选增强（不装也能跑，见 src/sql_guard.py）
+# sqlglot>=30      # 装了走 AST 级校验，不装走 sqlite3 authorizer + 正则
+# plotly>=6        # 装了可用 plotly 画图，不装用 altair
+# chromadb>=1.5    # 装了可把 schema 索引换到向量库，不装用内置检索

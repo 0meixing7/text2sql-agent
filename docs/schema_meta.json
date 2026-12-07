@@ -1,0 +1,127 @@
+{
+  "_comment": "数据字典。真实项目里这份文件由数据团队维护；模型靠它理解业务含义和中英文映射。",
+  "tables": {
+    "users": {
+      "desc": "用户表，一行一个注册用户",
+      "synonyms": ["用户", "会员", "客户", "买家", "注册用户"],
+      "columns": {
+        "user_id": "用户ID，主键",
+        "username": "用户昵称",
+        "gender": "性别：男/女，部分为空",
+        "age": "年龄",
+        "city": "城市，注意存在'南京'与'南京市'两种写法，统计城市时建议用 LIKE",
+        "province": "省份",
+        "register_date": "注册时间",
+        "vip_level": "会员等级：普通/白银/黄金/铂金",
+        "is_active": "是否活跃：1 活跃，0 注销"
+      }
+    },
+    "addresses": {
+      "desc": "用户收货地址表，一个用户可有多个地址",
+      "synonyms": ["地址", "收货地址"],
+      "columns": {
+        "is_default": "是否默认地址：1 是，0 否"
+      }
+    },
+    "categories": {
+      "desc": "商品类目表，两级结构（level=1 一级类目，level=2 二级类目，parent_id 指向一级）",
+      "synonyms": ["类目", "分类", "品类"],
+      "columns": {
+        "parent_id": "父类目ID，一级类目为 NULL",
+        "level": "层级：1 一级，2 二级"
+      }
+    },
+    "products": {
+      "desc": "商品表",
+      "synonyms": ["商品", "产品", "货", "SPU"],
+      "columns": {
+        "price": "售价（元）",
+        "cost_price": "成本价（元）",
+        "status": "商品状态：在售/下架",
+        "stock": "库存数量"
+      }
+    },
+    "orders": {
+      "desc": "订单主表，一行一个订单；订单可能包含多个商品，明细在 order_items",
+      "synonyms": ["订单", "单子", "交易", "下单"],
+      "columns": {
+        "status": "订单状态：待支付/已支付/已发货/已完成/已取消/已退款",
+        "total_amount": "商品总额（未扣优惠）",
+        "discount_amount": "优惠金额",
+        "pay_amount": "实付金额 = total_amount - discount_amount；统计销售额请用此列",
+        "channel": "下单渠道：小程序/APP/PC/抖音",
+        "paid_at": "支付时间，未支付订单为 NULL",
+        "canceled_at": "取消时间"
+      }
+    },
+    "order_items": {
+      "desc": "订单明细表，一行一个「订单 × 商品」，是计算销量的唯一正确入口",
+      "synonyms": ["订单明细", "明细", "商品明细", "下单商品"],
+      "columns": {
+        "quantity": "购买数量",
+        "unit_price": "成交单价（元）",
+        "subtotal": "小计金额 = unit_price * quantity"
+      }
+    },
+    "payments": {
+      "desc": "支付流水表，一个订单最多一条成功支付",
+      "synonyms": ["支付", "付款", "流水"],
+      "columns": {
+        "method": "支付方式：支付宝/微信/银行卡",
+        "status": "支付状态：成功/已退款"
+      }
+    },
+    "refunds": {
+      "desc": "退款表，记录已退款订单的退款申请",
+      "synonyms": ["退款", "退货", "售后"],
+      "columns": {
+        "reason": "退款原因",
+        "status": "退款状态：已通过"
+      }
+    },
+    "reviews": {
+      "desc": "商品评价表",
+      "synonyms": ["评价", "评论", "评分", "口碑"],
+      "columns": {
+        "rating": "评分 1~5，5 分最好"
+      }
+    },
+    "coupons": {
+      "desc": "优惠券模板表",
+      "synonyms": ["优惠券", "券", "折扣券"],
+      "columns": {
+        "type": "券类型：满减/折扣",
+        "value": "满减为减免金额（元），折扣为折扣率（如 0.9 表示 9 折）",
+        "min_amount": "使用门槛金额"
+      }
+    },
+    "user_coupons": {
+      "desc": "用户领取的优惠券",
+      "synonyms": ["领券", "我的券"],
+      "columns": {
+        "status": "状态：未使用/已使用/已过期"
+      }
+    },
+    "logistics": {
+      "desc": "物流表，已发货及之后的订单才有记录",
+      "synonyms": ["物流", "快递", "发货", "签收"],
+      "columns": {
+        "status": "物流状态：运输中/已签收",
+        "delivered_at": "签收时间，未签收为 NULL"
+      }
+    }
+  },
+  "metrics": {
+    "销售额/GMV": "优先用 SUM(orders.pay_amount)（实付金额）；若问「商品总额」才用 total_amount",
+    "销量": "SUM(order_items.quantity)，必须 JOIN order_items，不能用 orders 表的行数",
+    "有效订单": "status 不为 待支付 和 已取消 的订单",
+    "客单价": "SUM(pay_amount) / COUNT(DISTINCT order_id)",
+    "复购用户": "下单次数 >= 2 的用户",
+    "退款率": "已退款订单数 / 已支付及之后状态订单数"
+  },
+  "notes": [
+    "金额单位统一为元，保留两位小数。",
+    "时间字段均为 TEXT，格式 'YYYY-MM-DD HH:MM:SS'，可直接用 substr(created_at,1,7) 取月份。",
+    "统计城市时不要用等值匹配，'南京'和'南京市'同时存在。"
+  ]
+}

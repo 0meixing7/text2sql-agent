@@ -1,0 +1,29 @@
+# 虚拟环境
+.venv/
+venv/
+
+# 密钥
+.env
+
+# 数据与缓存（数据库体积大、且可重建，不进版本库）
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 评测产物（保留 markdown 报告，用于简历和 README 引用）
+!eval/results_*.md
+eval/*.log

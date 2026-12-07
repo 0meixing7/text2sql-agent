@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline-checks:
+    name: Offline checks (no API key needed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build demo database (fixed seed)
+        run: |
+          mkdir -p data
+          python scripts/build_demo_db.py
+
+      - name: Smoke test - full pipeline without LLM
+        run: python scripts/smoke_test.py
+
+      - name: Metrics self-test
+        run: python eval/metrics.py
+
+      - name: Gold dataset self-check
+        run: python eval/check_dataset.py
